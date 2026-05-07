@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="TriPlan">
+<meta name="theme-color" content="#0a0a12">
+<link rel="manifest" href="./manifest.json">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>TriPlan</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700&family=DM+Mono:wght@400;500&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0a0a12;
+  --bg2:#0f0f1a;
+  --bg3:#13131f;
+  --s1:#18182a;
+  --s2:#1e1e32;
+  --s3:#24243c;
+  --br:rgba(255,255,255,0.06);
+  --br2:rgba(255,255,255,0.11);
+  --br3:rgba(255,255,255,0.18);
+  --tx:#f0f0f8;
+  --tx2:#8888aa;
+  --tx3:#55556a;
+  --ac:#7c6af7;
+  --ac2:#5a48d4;
+  --ac3:rgba(124,106,247,0.15);
+  --ac4:rgba(124,106,247,0.08);
+  --cyan:#39d8c8;
+  --cyan2:rgba(57,216,200,0.15);
+  --rose:#f06090;
+  --rose2:rgba(240,96,144,0.15);
+  --amber:#f5a623;
+  --amber2:rgba(245,166,35,0.15);
+  --em:#a8ff78;
+  --em2:rgba(168,255,120,0.13);
+  --safe-t:env(safe-area-inset-top,0px);
+  --safe-b:env(safe-area-inset-bottom,0px);
+  --tbh:66px;
+  --fn-h:'Syne',sans-serif;
+  --fn-b:'Inter',sans-serif;
+  --fn-m:'DM Mono',monospace;
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:var(--bg);color:var(--tx);font-family:var(--fn-b);font-size:15px;font-weight:300;-webkit-font-smoothing:antialiased}
+
+/* ── APP SHELL ── */
+.app{display:flex;flex-direction:column;height:100dvh;height:100vh}
+.sb{height:var(--safe-t);background:var(--bg);flex-shrink:0}
+
+.topbar{flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 18px;height:54px;background:rgba(10,10,18,0.94);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-bottom:1px solid var(--br);z-index:10}
+.logo{font-family:var(--fn-h);font-size:1.2rem;font-weight:700;letter-spacing:-0.02em;background:linear-gradient(135deg,var(--ac),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text}
+.top-stats{display:flex;gap:14px}
+.ts{text-align:right;font-family:var(--fn-m)}
+.ts-v{font-size:13px;font-weight:500;color:var(--tx);display:block}
+.ts-l{font-size:9px;color:var(--tx3);text-transform:uppercase;letter-spacing:.05em;display:block}
+
+.pages{flex:1;overflow:hidden;position:relative}
+.page{position:absolute;inset:0;overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;padding:16px 16px calc(var(--tbh) + var(--safe-b) + 20px);display:none;opacity:0;transform:translateY(5px);transition:opacity .2s,transform .2s}
+.page.active{display:block;opacity:1;transform:translateY(0)}
+
+/* ── TAB BAR ── */
+.tabbar{flex-shrink:0;position:fixed;bottom:0;left:0;right:0;height:calc(var(--tbh) + var(--safe-b));background:rgba(10,10,18,0.97);backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);border-top:1px solid var(--br);display:flex;align-items:flex-start;padding-top:8px;z-index:50}
+.tab{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:4px 0;border:none;background:none;-webkit-tap-highlight-color:transparent;transition:all .15s}
+.ti{font-size:19px;line-height:1;filter:grayscale(1) opacity(.35);transition:all .2s}
+.tl{font-size:9px;font-family:var(--fn-m);color:var(--tx3);text-transform:uppercase;letter-spacing:.04em;transition:color .2s}
+.tab.active .ti{filter:none;transform:translateY(-2px)}
+.tab.active .tl{color:var(--ac)}
+
+/* ── SHARED ── */
+.slbl{font-size:10px;color:var(--tx3);font-family:var(--fn-m);text-transform:uppercase;letter-spacing:.08em;margin:20px 0 10px;display:flex;align-items:center;gap:8px}
+.slbl:first-child{margin-top:0}
+.slbl::after{content:'';flex:1;height:1px;background:var(--br)}
+.card{background:var(--s1);border:1px solid var(--br);border-radius:16px;padding:14px 16px;margin-bottom:10px}
+.pill{display:inline-flex;align-items:center;gap:4px;font-size:10px;font-family:var(--fn-m);padding:3px 9px;border-radius:20px;font-weight:500}
+.pill-ac{background:var(--ac3);color:var(--ac)}
+.pill-cy{background:var(--cyan2);color:var(--cyan)}
+.pill-ro{background:var(--rose2);color:var(--rose)}
+.pill-am{background:var(--amber2);color:var(--amber)}
+.pill-em{background:var(--em2);color:var(--em)}
+.pill-gr{background:rgba(255,255,255,0.06);color:var(--tx3)}
+
+/* ── DASHBOARD ── */
+.hero{background:linear-gradient(135deg,rgba(124,106,247,0.18) 0%,rgba(57,216,200,0.08) 60%,transparent 100%);border:1px solid rgba(124,106,247,0.25);border-radius:20px;padding:18px;margin-bottom:12px;display:flex;align-items:center;gap:14px}
+.hero-tx h1{font-family:var(--fn-h);font-size:1.45rem;font-weight:600;line-height:1.2;color:var(--tx)}
+.hero-tx h1 em{background:linear-gradient(135deg,var(--ac),var(--cyan));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;font-style:normal}
+.hero-tx p{font-size:11px;color:var(--tx2);margin-top:5px}
+.ring-wrap{flex-shrink:0;text-align:center}
+.ring-lbl{font-size:9px;color:var(--tx3);font-family:var(--fn-m);text-transform:uppercase;letter-spacing:.04em;margin-top:3px}
+
+.kgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.kcard{background:var(--s1);border:1px solid var(--br);border-radius:14px;padding:12px 14px}
+.klbl{font-size:10px;color:var(--tx3);font-family:var(--fn-m);text-transform:uppercase;letter-spacing:.05em;margin-bottom:4px}
+.kval{font-size:1.5rem;font-weight:600;font-family:var(--fn-h)}
+.ksub{font-size:10px;color:var(--tx3);margin-top:1px}
+.vac{color:var(--ac)}.vcy{color:var(--cyan)}.vam{color:var(--amber)}.vro{color:var(--rose)}
+
+.week-row{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin-bottom:12px}
+.wd{background:var(--s1);border:1px solid var(--br);border-radius:10px;padding:6px 3px;text-align:center;cursor:pointer;transition:all .15s}
+.wd.done{border-color:rgba(124,106,247,0.4);background:rgba(124,106,247,0.12)}
+.wd.partial{border-color:rgba(245,166,35,0.35);background:rgba(245,166,35,0.08)}
+.wd.planned{border-color:rgba(57,216,200,0.3);background:rgba(57,216,200,0.06)}
+.wd.rest{opacity:.4;cursor:default}
+.wd.today{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.wdn{font-size:8px;color:var(--tx3);font-family:var(--fn-m);margin-bottom:2px}
+.wdnum{font-size:13px;font-weight:600;font-family:var(--fn-h);color:var(--tx)}
+.wddot{width:4px;height:4px;border-radius:50%;margin:3px auto 0;background:transparent}
+.wd.done .wddot{background:var(--ac)}
+.wd.partial .wddot{background:var(--amber)}
+.wd.planned .wddot{background:var(--cyan)}
+
+.sdots{display:flex;gap:3px;flex-wrap:wrap}
+.sdot{width:11px;height:11px;border-radius:3px;background:var(--s2);flex-shrink:0}
+.sdot.done{background:var(--ac)}
+.sdot.partial{background:var(--amber)}
+.sdot.miss{background:var(--rose);opacity:.4}
+
+.qi{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--br);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.qi:last-child{border-bottom:none;padding-bottom:0}
+.qicb{width:22px;height:22px;border:1.5px solid var(--tx3);border-radius:7px;display:flex;align-items:center;justify-content:center;font-size:13px;flex-shrink:0;transition:all .15s}
+.qi.checked .qicb{background:var(--ac);border-color:var(--ac);color:#fff}
+.qilbl{font-size:13px;color:var(--tx2)}
+.qi.checked .qilbl{color:var(--tx)}
+
+/* ── CALENDAR ── */
+.calnav{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
+.calmonth{font-family:var(--fn-h);font-size:1.25rem;font-weight:600;color:var(--tx)}
+.calarr{width:36px;height:36px;border:1px solid var(--br);border-radius:10px;background:var(--s1);color:var(--tx2);font-size:16px;cursor:pointer;display:flex;align-items:center;justify-content:center;-webkit-tap-highlight-color:transparent}
+.calhead{display:grid;grid-template-columns:repeat(7,1fr);gap:3px;margin-bottom:3px}
+.calhc{text-align:center;font-size:9px;color:var(--tx3);font-family:var(--fn-m);padding:4px 0;text-transform:uppercase}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:3px}
+.cc{aspect-ratio:1;min-height:44px;background:var(--s1);border:1px solid var(--br);border-radius:10px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;transition:all .15s;position:relative;-webkit-tap-highlight-color:transparent}
+.cc.empty{background:transparent;border-color:transparent;cursor:default}
+.cc.done{background:rgba(124,106,247,0.14);border-color:rgba(124,106,247,0.35)}
+.cc.partial{background:rgba(245,166,35,0.1);border-color:rgba(245,166,35,0.3)}
+.cc.planned{background:rgba(57,216,200,0.07);border-color:rgba(57,216,200,0.25)}
+.cc.rest-d{opacity:.4;cursor:default}
+.cc.today{border-color:var(--ac);box-shadow:0 0 0 1px var(--ac)}
+.cc.future{opacity:.45;cursor:pointer}
+.cnum{font-size:12px;font-weight:600;font-family:var(--fn-h);color:var(--tx2)}
+.cc.done .cnum{color:var(--ac)}
+.cc.partial .cnum{color:var(--amber)}
+.cc.planned .cnum{color:var(--cyan)}
+.cc.today .cnum{color:var(--ac)}
+.cicons{font-size:8px;margin-top:1px;line-height:1}
+.cal-legend{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid var(--br)}
+.leg{display:flex;align-items:center;gap:4px;font-size:10px;color:var(--tx3)}
+.legdot{width:8px;height:8px;border-radius:2px}
+
+/* ── MODAL (bottom sheet) ── */
+.mover{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.75);z-index:100;align-items:flex-end}
+.mover.open{display:flex}
+.mbox{background:var(--bg2);border:1px solid var(--br2);border-radius:24px 24px 0 0;padding:18px 18px calc(var(--safe-b) + 18px);width:100%;max-height:92dvh;overflow-y:auto;animation:sup .28s cubic-bezier(.34,1.56,.64,1)}
+@keyframes sup{from{transform:translateY(100%);opacity:0}to{transform:translateY(0);opacity:1}}
+.mhandle{width:36px;height:4px;background:var(--br3);border-radius:2px;margin:0 auto 16px}
+.mbox h3{font-family:var(--fn-h);font-size:1.2rem;font-weight:600;margin-bottom:2px}
+.mdate{font-size:11px;color:var(--tx3);font-family:var(--fn-m);margin-bottom:14px}
+.msec{margin-bottom:14px}
+.mlbl{font-size:10px;color:var(--tx3);font-family:var(--fn-m);text-transform:uppercase;letter-spacing:.06em;margin-bottom:8px}
+.crow{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--br);border-radius:11px;margin-bottom:6px;cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.crow:active{transform:scale(.98)}
+.crow.checked{border-color:rgba(124,106,247,0.4);background:rgba(124,106,247,0.1)}
+.crow.planned-row{border-color:rgba(57,216,200,0.3);background:rgba(57,216,200,0.06)}
+.cbox{width:20px;height:20px;border:1.5px solid var(--tx3);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:12px;flex-shrink:0;transition:all .15s}
+.crow.checked .cbox{background:var(--ac);border-color:var(--ac);color:#fff}
+.crow.planned-row .cbox{border-color:var(--cyan)}
+.clbl{font-size:13px;color:var(--tx2)}
+.crow.checked .clbl{color:var(--tx)}
+
+/* Metric inputs inside modal */
+.metric-group{background:var(--s1);border:1px solid var(--br);border-radius:12px;padding:12px;margin-bottom:8px}
+.mg-title{font-size:11px;font-weight:500;color:var(--tx);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.mg-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.mg-field{display:flex;flex-direction:column;gap:4px}
+.mg-lbl{font-size:10px;color:var(--tx3);font-family:var(--fn-m);text-transform:uppercase;letter-spacing:.05em}
+.mg-inp{background:var(--s2);border:1px solid var(--br2);border-radius:8px;color:var(--tx);font-family:var(--fn-m);font-size:14px;padding:7px 10px;width:100%;outline:none;-webkit-appearance:none}
+.mg-inp:focus{border-color:var(--ac)}
+.mg-unit{font-size:10px;color:var(--tx3)}
+
+.mnote{width:100%;background:var(--s1);border:1px solid var(--br);border-radius:10px;padding:10px 12px;color:var(--tx);font-family:var(--fn-b);font-size:14px;resize:none;outline:none;-webkit-appearance:none}
+.mnote:focus{border-color:rgba(124,106,247,.4)}
+.macts{display:flex;gap:8px;margin-top:14px}
+.btn{flex:1;padding:13px;border-radius:13px;border:1px solid var(--br);font-family:var(--fn-b);font-size:14px;font-weight:500;cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.btn:active{transform:scale(.97)}
+.btng{background:transparent;color:var(--tx2)}
+.btnp{background:var(--ac);border-color:var(--ac);color:#fff}
+.btncy{background:var(--s1);border-color:rgba(57,216,200,.35);color:var(--cyan)}
+
+/* Plan mode toggle */
+.mode-toggle{display:flex;background:var(--s1);border:1px solid var(--br);border-radius:12px;padding:3px;margin-bottom:14px;gap:2px}
+.mmode{flex:1;padding:8px;border:none;border-radius:9px;background:transparent;color:var(--tx3);font-family:var(--fn-b);font-size:12px;font-weight:500;cursor:pointer;transition:all .2s;-webkit-tap-highlight-color:transparent;text-align:center}
+.mmode.active{background:var(--s3);color:var(--tx);border:1px solid var(--br2)}
+
+/* ── TREINOS ── */
+.pchips{display:flex;gap:6px;overflow-x:auto;-webkit-overflow-scrolling:touch;margin-bottom:14px;padding-bottom:2px}
+.pchips::-webkit-scrollbar{display:none}
+.pchip{flex-shrink:0;padding:8px 14px;border-radius:20px;border:1px solid var(--br);background:var(--s1);cursor:pointer;transition:all .15s;-webkit-tap-highlight-color:transparent}
+.pchip.active{background:var(--s2);border-color:var(--br2)}
+.pcl{font-size:10px;font-family:var(--fn-m);color:var(--tx3);text-transform:uppercase;letter-spacing:.04em}
+.pcn{font-size:13px;font-weight:500;color:var(--tx);margin-top:1px}
+.pchip.p1.active{border-color:rgba(124,106,247,.5)}
+.pchip.p2.active{border-color:rgba(168,255,120,.4)}
+.pchip.p3.active{border-color:rgba(245,166,35,.4)}
+.pchip.p4.active{border-color:rgba(57,216,200,.4)}
+
+.ttabs{display:flex;gap:4px;overflow-x:auto;-webkit-overflow-scrolling:touch;padding-bottom:2px;margin-bottom:12px}
+.ttabs::-webkit-scrollbar{display:none}
+.tt{flex-shrink:0;padding:6px 14px;border-radius:18px;border:1px solid var(--br);background:transparent;color:var(--tx3);font-size:12px;font-family:var(--fn-b);cursor:pointer;transition:all .15s;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+.tt.active{background:var(--s2);border-color:var(--br2);color:var(--tx)}
+.tpanel{display:none}.tpanel.active{display:block}
+.exitem{display:flex;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--br);gap:8px}
+.exitem:last-child{border-bottom:none}
+.exn{font-size:13px;color:var(--tx)}
+.exf{font-size:9px;color:var(--tx3);font-family:var(--fn-m);text-transform:uppercase;margin-top:1px;letter-spacing:.04em}
+.exs{font-size:11px;color:var(--tx2);font-family:var(--fn-m);white-space:nowrap;flex-shrink:0}
+
+/* ── ALIMENTAÇÃO ── */
+.macro-row{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin-bottom:12px}
+.mcard{background:var(--s1);border:1px solid var(--br);border-radius:14px;padding:12px;text-align:center}
+.mval{font-size:1.4rem;font-weight:600;font-family:var(--fn-h)}
+.mbar{width:100%;height:3px;border-radius:2px;margin:6px 0 4px}
+.mlb{font-size:10px;color:var(--tx3);font-family:var(--fn-m);text-transform:uppercase;letter-spacing:.04em}
+
+.rfcard{background:var(--s1);border:1px solid var(--br);border-radius:16px;margin-bottom:10px;overflow:hidden}
+.rfhead{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid var(--br);background:var(--s2)}
+.rftime{font-size:13px;font-weight:500;font-family:var(--fn-h)}
+.rfkcal{font-size:10px;font-family:var(--fn-m);color:var(--tx3)}
+.rfbody{padding:10px 14px}
+/* Food item checkboxes */
+.fitem{display:flex;align-items:center;gap:8px;padding:6px 0;border-bottom:1px solid var(--br);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.fitem:last-of-type{border-bottom:none}
+.ficb{width:18px;height:18px;border:1px solid var(--br2);border-radius:5px;display:flex;align-items:center;justify-content:center;font-size:11px;flex-shrink:0;transition:all .15s}
+.fitem.done .ficb{background:var(--ac);border-color:var(--ac);color:#fff}
+.finame{font-size:12px;color:var(--tx2);flex:1}
+.fitem.done .finame{color:var(--tx)}
+.fimacro{font-size:10px;font-family:var(--fn-m);color:var(--tx3)}
+
+/* Custom food adder */
+.add-food-btn{display:flex;align-items:center;gap:6px;width:100%;padding:8px 0;border:none;background:transparent;color:var(--tx3);font-size:12px;font-family:var(--fn-b);cursor:pointer;margin-top:6px;-webkit-tap-highlight-color:transparent}
+.add-food-btn:hover{color:var(--ac)}
+
+.custom-food-panel{display:none;background:var(--s2);border:1px solid var(--br);border-radius:10px;padding:10px;margin-top:6px}
+.custom-food-panel.open{display:block}
+.cf-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px}
+.cfinp{background:var(--s1);border:1px solid var(--br2);border-radius:7px;color:var(--tx);font-family:var(--fn-m);font-size:12px;padding:6px 8px;width:100%;outline:none;-webkit-appearance:none}
+.cfinp:focus{border-color:rgba(124,106,247,.4)}
+.cfinp::placeholder{color:var(--tx3)}
+.cfadd{width:100%;padding:8px;background:var(--ac3);border:1px solid rgba(124,106,247,.3);border-radius:8px;color:var(--ac);font-size:12px;font-weight:500;font-family:var(--fn-b);cursor:pointer;-webkit-tap-highlight-color:transparent}
+
+.food-log-list{margin-top:8px;display:flex;flex-direction:column;gap:4px}
+.food-log-item{display:flex;justify-content:space-between;align-items:center;padding:6px 8px;background:var(--s1);border-radius:7px;font-size:11px}
+.fli-name{color:var(--tx);font-weight:500}
+.fli-macros{color:var(--tx3);font-family:var(--fn-m)}
+.fli-del{color:var(--tx3);cursor:pointer;padding:0 4px;font-size:14px;-webkit-tap-highlight-color:transparent}
+
+/* daily macro progress */
+.daily-macros{background:var(--s2);border:1px solid var(--br);border-radius:12px;padding:12px;margin-bottom:12px}
+.dm-title{font-size:11px;font-weight:500;color:var(--tx);margin-bottom:10px}
+.dm-bar-row{display:grid;grid-template-columns:60px 1fr 40px;gap:8px;align-items:center;margin-bottom:6px}
+.dm-lbl{font-size:10px;font-family:var(--fn-m);color:var(--tx3);text-transform:uppercase}
+.dm-track{background:var(--s3);border-radius:3px;height:5px;overflow:hidden}
+.dm-fill{height:100%;border-radius:3px;transition:width .4s}
+.dm-val{font-size:10px;font-family:var(--fn-m);color:var(--tx2);text-align:right}
+
+/* ── PROGRESSO ── */
+.metcard{background:var(--s1);border:1px solid var(--br);border-radius:14px;padding:12px 14px;margin-bottom:8px}
+.mettop{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.metlbl{font-size:10px;color:var(--tx3);font-family:var(--fn-m);text-transform:uppercase;letter-spacing:.05em}
+.delta{font-size:10px;font-family:var(--fn-m);padding:2px 7px;border-radius:4px}
+.dgood{background:rgba(168,255,120,0.15);color:var(--em)}
+.dbad{background:var(--rose2);color:var(--rose)}
+.mir{display:flex;align-items:center;gap:8px}
+.minp{background:var(--bg2);border:1px solid var(--br2);border-radius:8px;color:var(--tx);font-family:var(--fn-m);font-size:16px;padding:8px 10px;width:90px;outline:none;-webkit-appearance:none}
+.minp:focus{border-color:rgba(124,106,247,.5)}
+.munit{font-size:12px;color:var(--tx3)}
+.msave{margin-left:auto;padding:7px 14px;background:var(--ac);color:#fff;border:none;border-radius:8px;font-size:12px;font-weight:500;cursor:pointer;font-family:var(--fn-b);-webkit-tap-highlight-color:transparent}
+.msave:active{transform:scale(.97)}
+
+.cwrap{background:var(--s1);border:1px solid var(--br);border-radius:16px;padding:14px;margin-bottom:10px}
+.cwrap h4{font-size:12px;font-weight:500;color:var(--tx);margin-bottom:10px;font-family:var(--fn-h)}
+.csvg{width:100%;height:100px;overflow:visible}
+
+/* Tri stats summary */
+.tri-summary{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:12px}
+.triscard{background:var(--s1);border:1px solid var(--br);border-radius:12px;padding:10px;text-align:center}
+.trislbl{font-size:9px;color:var(--tx3);font-family:var(--fn-m);text-transform:uppercase;letter-spacing:.05em;margin-bottom:3px}
+.trisval{font-size:1.1rem;font-weight:600;font-family:var(--fn-h);color:var(--cyan)}
+.trissub{font-size:9px;color:var(--tx3);margin-top:1px}
+
+/* ── TOAST ── */
+.toast{position:fixed;bottom:calc(var(--tbh) + var(--safe-b) + 12px);left:50%;transform:translateX(-50%) translateY(0);background:var(--s3);border:1px solid var(--br2);color:var(--tx);padding:10px 20px;border-radius:24px;font-size:13px;font-weight:500;opacity:0;transition:all .3s;pointer-events:none;z-index:200;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(-4px)}
+
+/* Install banner */
+.ibanner{position:fixed;bottom:calc(var(--tbh) + var(--safe-b) + 8px);left:12px;right:12px;background:var(--s2);border:1px solid var(--br2);border-radius:16px;padding:14px;display:flex;align-items:center;gap:12px;z-index:90;animation:sup .4s ease}
+.ibanner.hidden{display:none}
+.ibtx{flex:1;font-size:12px;color:var(--tx2);line-height:1.5}
+.ibtx strong{color:var(--tx);display:block;margin-bottom:2px}
+.ibclose{background:none;border:none;color:var(--tx3);font-size:20px;cursor:pointer;padding:4px;line-height:1;-webkit-tap-highlight-color:transparent}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="sb"></div>
+<div class="topbar">
+  <div class="logo">TriPlan</div>
+  <div class="top-stats">
+    <div class="ts"><span class="ts-v" id="h-streak">0</span><span class="ts-l">sequência</span></div>
+    <div class="ts"><span class="ts-v" id="h-pct">0%</span><span class="ts-l">este mês</span></div>
+  </div>
+</div>
+<div class="pages">
+
+<!-- DASHBOARD -->
+<div class="page active" id="pg-dash">
+  <div class="hero">
+    <div class="hero-tx">
+      <h1 id="hero-h">Bom dia.<br><em>Vamos treinar.</em></h1>
+      <p id="hero-sub">Fase 1 · Base e adaptação · Meta 87kg lean</p>
+    </div>
+    <div class="ring-wrap">
+      <svg width="70" height="70" viewBox="0 0 70 70">
+        <circle cx="35" cy="35" r="27" fill="none" stroke="rgba(255,255,255,0.06)" stroke-width="6"/>
+        <circle id="ring-c" cx="35" cy="35" r="27" fill="none" stroke="url(#rg)" stroke-width="6"
+          stroke-dasharray="169.6" stroke-dashoffset="169.6"
+          stroke-linecap="round" transform="rotate(-90 35 35)"
+          style="transition:stroke-dashoffset .8s ease"/>
+        <defs><linearGradient id="rg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#7c6af7"/><stop offset="100%" stop-color="#39d8c8"/></linearGradient></defs>
+        <text id="ring-t" x="35" y="35" text-anchor="middle" dy=".35em" fill="#f0f0f8" font-family="DM Mono" font-size="11" font-weight="500">0%</text>
+      </svg>
+      <div class="ring-lbl">do ano</div>
+    </div>
+  </div>
+  <div class="kgrid">
+    <div class="kcard"><div class="klbl">Dias completos</div><div class="kval vac" id="kpi-total">0</div><div class="ksub">registrados</div></div>
+    <div class="kcard"><div class="klbl">Sequência</div><div class="kval vam" id="kpi-streak">0</div><div class="ksub">dias seguidos</div></div>
+    <div class="kcard"><div class="klbl">Musculação</div><div class="kval vcy" id="kpi-muscu">0</div><div class="ksub">sessões</div></div>
+    <div class="kcard"><div class="klbl">Km triathlon</div><div class="kval" id="kpi-km">0</div><div class="ksub">total acumulado</div></div>
+  </div>
+  <div class="slbl">Esta semana</div>
+  <div class="week-row" id="week-row"></div>
+  <div class="slbl">Check-in de hoje</div>
+  <div class="card" id="quick-ci"></div>
+  <div class="slbl">Últimos 30 dias</div>
+  <div class="card"><div class="sdots" id="sdots"></div></div>
+</div>
+
+<!-- CALENDÁRIO -->
+<div class="page" id="pg-cal">
+  <div class="calnav">
+    <button class="calarr" onclick="changeMonth(-1)">&#8592;</button>
+    <div class="calmonth" id="cal-m"></div>
+    <button class="calarr" onclick="changeMonth(1)">&#8594;</button>
+  </div>
+  <div class="calhead" id="cal-head"></div>
+  <div class="calgrid" id="cal-grid"></div>
+  <div class="cal-legend">
+    <div class="leg"><div class="legdot" style="background:var(--ac)"></div>Completo</div>
+    <div class="leg"><div class="legdot" style="background:var(--amber)"></div>Parcial</div>
+    <div class="leg"><div class="legdot" style="background:var(--cyan)"></div>Planejado</div>
+    <div class="leg"><div class="legdot" style="background:var(--s2);border:1px solid var(--br)"></div>Descanso</div>
+  </div>
+</div>
+
+<!-- TREINOS -->
+<div class="page" id="pg-treinos">
+  <div class="slbl">Fases do ano</div>
+  <div class="pchips">
+    <div class="pchip p1 active" onclick="setPhase(0,this)"><div class="pcl">M 1–3</div><div class="pcn">Base</div></div>
+    <div class="pchip p2" onclick="setPhase(1,this)"><div class="pcl">M 4–6</div><div class="pcn">Hipertrofia</div></div>
+    <div class="pchip p3" onclick="setPhase(2,this)"><div class="pcl">M 7–9</div><div class="pcn">Especialização</div></div>
+    <div class="pchip p4" onclick="setPhase(3,this)"><div class="pcl">M 10–12</div><div class="pcn">Consolidação</div></div>
+  </div>
+  <div class="card" id="phase-desc" style="margin-bottom:14px"><p style="font-size:13px;color:var(--tx2);line-height:1.6">Introduzir treino de força. Aprender movimentos, fortalecer tendões. Volume moderado crescente. Déficit leve de 200–300 kcal. Meta: 87 kg com 13% gordura ao fim do ano.</p></div>
+  <div class="slbl">Sessões de musculação</div>
+  <div class="ttabs">
+    <button class="tt active" onclick="showTreino('push',this)">A — Push</button>
+    <button class="tt" onclick="showTreino('pull',this)">B — Pull</button>
+    <button class="tt" onclick="showTreino('legs',this)">C — Legs</button>
+    <button class="tt" onclick="showTreino('tri',this)">Triathlon</button>
+  </div>
+  <div id="tp-push" class="tpanel active card"><ul style="list-style:none">
+    <li class="exitem"><div><div class="exn">Desenvolvimento halteres</div><div class="exf">Deltóide ant./med.</div></div><div><div class="exs">4×10–12</div><span class="pill pill-ac" style="display:block;margin-top:2px">Prio.</span></div></li>
+    <li class="exitem"><div><div class="exn">Elevação lateral</div><div class="exf">Deltóide médio</div></div><div><div class="exs">4×12–15</div><span class="pill pill-ac" style="display:block;margin-top:2px">Prio.</span></div></li>
+    <li class="exitem"><div><div class="exn">Elevação frontal alternada</div><div class="exf">Deltóide anterior</div></div><div class="exs">3×12</div></li>
+    <li class="exitem"><div><div class="exn">Supino inclinado halteres</div><div class="exf">Peitoral superior</div></div><div class="exs">3×10–12</div></li>
+    <li class="exitem"><div><div class="exn">Crucifixo inclinado</div><div class="exf">Peitoral</div></div><div class="exs">3×12</div></li>
+    <li class="exitem"><div><div class="exn">Tríceps corda (cabo)</div><div class="exf">Tríceps</div></div><div class="exs">3×12–15</div></li>
+    <li class="exitem"><div><div class="exn">Face pull</div><div class="exf">Saúde do ombro</div></div><div><div class="exs">3×15</div><span class="pill pill-em" style="display:block;margin-top:2px">Essen.</span></div></li>
+  </ul></div>
+  <div id="tp-pull" class="tpanel card"><ul style="list-style:none">
+    <li class="exitem"><div><div class="exn">Rosca direta com barra</div><div class="exf">Bíceps</div></div><div><div class="exs">4×10–12</div><span class="pill pill-ac" style="display:block;margin-top:2px">Prio.</span></div></li>
+    <li class="exitem"><div><div class="exn">Rosca concentrada</div><div class="exf">Bíceps — pico</div></div><div><div class="exs">3×12 cada</div><span class="pill pill-ac" style="display:block;margin-top:2px">Prio.</span></div></li>
+    <li class="exitem"><div><div class="exn">Rosca martelo</div><div class="exf">Antebraço / braquial</div></div><div><div class="exs">3×12</div><span class="pill pill-ac" style="display:block;margin-top:2px">Prio.</span></div></li>
+    <li class="exitem"><div><div class="exn">Puxada frontal supinada</div><div class="exf">Dorsal / bíceps</div></div><div class="exs">4×10–12</div></li>
+    <li class="exitem"><div><div class="exn">Remada curvada com barra</div><div class="exf">Dorsal</div></div><div class="exs">3×10</div></li>
+    <li class="exitem"><div><div class="exn">Rosca inversa</div><div class="exf">Antebraço</div></div><div><div class="exs">3×15</div><span class="pill pill-ac" style="display:block;margin-top:2px">Prio.</span></div></li>
+    <li class="exitem"><div><div class="exn">Pullover com halter</div><div class="exf">Dorsal / torácico</div></div><div class="exs">3×12</div></li>
+  </ul></div>
+  <div id="tp-legs" class="tpanel card"><ul style="list-style:none">
+    <li class="exitem"><div><div class="exn">Agachamento livre</div><div class="exf">Quadríceps / glúteos</div></div><div class="exs">4×10–12</div></li>
+    <li class="exitem"><div><div class="exn">Leg press</div><div class="exf">Quadríceps</div></div><div class="exs">3×12</div></li>
+    <li class="exitem"><div><div class="exn">Stiff com halteres</div><div class="exf">Posterior / glúteo</div></div><div class="exs">3×12</div></li>
+    <li class="exitem"><div><div class="exn">Hip thrust</div><div class="exf">Glúteo máximo</div></div><div class="exs">3×15</div></li>
+    <li class="exitem"><div><div class="exn">Prancha abdominal</div><div class="exf">Core estabilizador</div></div><div><div class="exs">3×45s</div><span class="pill pill-em" style="display:block;margin-top:2px">Core</span></div></li>
+    <li class="exitem"><div><div class="exn">Abdominal bicicleta</div><div class="exf">Core oblíquos</div></div><div><div class="exs">3×20</div><span class="pill pill-em" style="display:block;margin-top:2px">Core</span></div></li>
+    <li class="exitem"><div><div class="exn">Dead bug</div><div class="exf">Core profundo</div></div><div><div class="exs">3×12</div><span class="pill pill-em" style="display:block;margin-top:2px">Core</span></div></li>
+  </ul></div>
+  <div id="tp-tri" class="tpanel card"><ul style="list-style:none">
+    <li class="exitem"><div><div class="exn">🏊 Natação</div><div class="exf">Seg / Qui — técnica</div></div><div class="exs">30–60 min</div></li>
+    <li class="exitem"><div><div class="exn">🏃 Corrida (Z2)</div><div class="exf">Ter / Sex leve</div></div><div class="exs">45–60 min</div></li>
+    <li class="exitem"><div><div class="exn">🚴 Ciclismo longo</div><div class="exf">Sábado</div></div><div class="exs">60–90 min</div></li>
+    <li class="exitem"><div><div class="exn">🧘 Mobilidade</div><div class="exf">Domingo — ativo</div></div><div class="exs">30 min</div></li>
+  </ul></div>
+</div>
+
+<!-- ALIMENTAÇÃO -->
+<div class="page" id="pg-food">
+  <div class="slbl">Metas diárias</div>
+  <div class="macro-row">
+    <div class="mcard"><div class="mval" style="color:var(--tx)">2.650</div><div class="mbar" style="background:var(--ac)"></div><div class="mlb">Kcal / dia</div></div>
+    <div class="mcard"><div class="mval vac">190g</div><div class="mbar" style="background:var(--ac)"></div><div class="mlb">Proteína</div></div>
+    <div class="mcard"><div class="mval vcy">280g</div><div class="mbar" style="background:var(--cyan)"></div><div class="mlb">Carboidratos</div></div>
+    <div class="mcard"><div class="mval vam">75g</div><div class="mbar" style="background:var(--amber)"></div><div class="mlb">Gorduras</div></div>
+  </div>
+  <div class="daily-macros" id="daily-macros">
+    <div class="dm-title">Consumido hoje</div>
+    <div class="dm-bar-row"><div class="dm-lbl">Prot.</div><div class="dm-track"><div class="dm-fill" id="dp-bar" style="width:0%;background:var(--ac)"></div></div><div class="dm-val" id="dp-val">0/190g</div></div>
+    <div class="dm-bar-row"><div class="dm-lbl">Carb.</div><div class="dm-track"><div class="dm-fill" id="dc-bar" style="width:0%;background:var(--cyan)"></div></div><div class="dm-val" id="dc-val">0/280g</div></div>
+    <div class="dm-bar-row"><div class="dm-lbl">Gord.</div><div class="dm-track"><div class="dm-fill" id="dg-bar" style="width:0%;background:var(--amber)"></div></div><div class="dm-val" id="dg-val">0/75g</div></div>
+    <div class="dm-bar-row"><div class="dm-lbl">Kcal</div><div class="dm-track"><div class="dm-fill" id="dk-bar" style="width:0%;background:var(--rose)"></div></div><div class="dm-val" id="dk-val">0/2650</div></div>
+  </div>
+  <div class="slbl">Refeições de hoje</div>
+  <div id="meals-container"></div>
+</div>
+
+<!-- PROGRESSO -->
+<div class="page" id="pg-prog">
+  <div class="slbl">Objetivo — 87 kg lean</div>
+  <div class="card" style="margin-bottom:14px">
+    <p style="font-size:13px;color:var(--tx2);line-height:1.65">Com 1,90m e estrutura de atleta, 87–89 kg com <strong style="color:var(--tx)">12–13% de gordura</strong> produz a aparência de volume e definição desejada. O foco é recomposição — ganhar músculo preservando gordura mínima, não reduzir o peso total.</p>
+  </div>
+  <div class="slbl">Medidas corporais</div>
+  <div class="metcard"><div class="mettop"><div class="metlbl">Peso</div><span class="delta" id="d-peso" style="display:none"></span></div><div class="mir"><input class="minp" type="number" id="m-peso" placeholder="86" step="0.1" inputmode="decimal"><span class="munit">kg</span><button class="msave" onclick="saveMetric('peso')">Salvar</button></div></div>
+  <div class="metcard"><div class="mettop"><div class="metlbl">Circunf. abdominal</div><span class="delta" id="d-abd" style="display:none"></span></div><div class="mir"><input class="minp" type="number" id="m-abd" placeholder="—" step="0.5" inputmode="decimal"><span class="munit">cm</span><button class="msave" onclick="saveMetric('abd')">Salvar</button></div></div>
+  <div class="metcard"><div class="mettop"><div class="metlbl">Bíceps (D)</div><span class="delta" id="d-bic" style="display:none"></span></div><div class="mir"><input class="minp" type="number" id="m-bic" placeholder="—" step="0.5" inputmode="decimal"><span class="munit">cm</span><button class="msave" onclick="saveMetric('bic')">Salvar</button></div></div>
+  <div class="metcard"><div class="mettop"><div class="metlbl">Ombro (circunf.)</div><span class="delta" id="d-om" style="display:none"></span></div><div class="mir"><input class="minp" type="number" id="m-om" placeholder="—" step="0.5" inputmode="decimal"><span class="munit">cm</span><button class="msave" onclick="saveMetric('om')">Salvar</button></div></div>
+  <div class="metcard"><div class="mettop"><div class="metlbl">% Gordura (estimado)</div><span class="delta" id="d-gord" style="display:none"></span></div><div class="mir"><input class="minp" type="number" id="m-gord" placeholder="—" step="0.5" inputmode="decimal"><span class="munit">%</span><button class="msave" onclick="saveMetric('gord')">Salvar</button></div></div>
+  <div class="metcard"><div class="mettop"><div class="metlbl">Antebraço (D)</div><span class="delta" id="d-ant" style="display:none"></span></div><div class="mir"><input class="minp" type="number" id="m-ant" placeholder="—" step="0.5" inputmode="decimal"><span class="munit">cm</span><button class="msave" onclick="saveMetric('ant')">Salvar</button></div></div>
+
+  <div class="slbl">Triathlon — totais acumulados</div>
+  <div class="tri-summary">
+    <div class="triscard"><div class="trislbl">Corrida</div><div class="trisval" id="ts-run">0 km</div><div class="trissub">acumulado</div></div>
+    <div class="triscard"><div class="trislbl">Ciclismo</div><div class="trisval" id="ts-bike">0 km</div><div class="trissub">acumulado</div></div>
+    <div class="triscard"><div class="trislbl">Natação</div><div class="trisval" id="ts-swim">0 m</div><div class="trissub">acumulado</div></div>
+  </div>
+
+  <div class="slbl">Evolução</div>
+  <div class="cwrap"><h4>Peso (kg)</h4><svg class="csvg" id="c-peso" viewBox="0 0 300 80" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div class="cwrap"><h4>Abdominal (cm)</h4><svg class="csvg" id="c-abd" viewBox="0 0 300 80" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div class="cwrap"><h4>Bíceps (cm)</h4><svg class="csvg" id="c-bic" viewBox="0 0 300 80" preserveAspectRatio="xMidYMid meet"></svg></div>
+  <div class="cwrap"><h4>Km corrida (acumulado mensal)</h4><svg class="csvg" id="c-run" viewBox="0 0 300 80" preserveAspectRatio="xMidYMid meet"></svg></div>
+</div>
+
+</div><!-- /pages -->
+
+<!-- TAB BAR -->
+<nav class="tabbar">
+  <button class="tab active" onclick="goPage('dash',this)"><div class="ti">🏠</div><div class="tl">Início</div></button>
+  <button class="tab" onclick="goPage('cal',this)"><div class="ti">📅</div><div class="tl">Calendário</div></button>
+  <button class="tab" onclick="goPage('treinos',this)"><div class="ti">💪</div><div class="tl">Treinos</div></button>
+  <button class="tab" onclick="goPage('food',this)"><div class="ti">🥗</div><div class="tl">Dieta</div></button>
+  <button class="tab" onclick="goPage('prog',this)"><div class="ti">📊</div><div class="tl">Progresso</div></button>
+</nav>
+</div><!-- /app -->
+
+<!-- MODAL -->
+<div class="mover" id="mover" onclick="closeMod(event)">
+<div class="mbox">
+  <div class="mhandle"></div>
+  <h3 id="m-title">Dia</h3>
+  <div class="mdate" id="m-date"></div>
+
+  <!-- Mode toggle: Planejar / Registrar -->
+  <div class="mode-toggle">
+    <button class="mmode active" id="mm-plan" onclick="setMode('plan')">📋 Planejar</button>
+    <button class="mmode" id="mm-log" onclick="setMode('log')">✅ Registrar</button>
+  </div>
+
+  <!-- PLAN MODE -->
+  <div id="plan-section">
+    <div class="msec">
+      <div class="mlbl">Musculação planejada</div>
+      <div class="crow" id="pc-muscu" onclick="togglePlan('muscu')"><div class="cbox" id="pb-muscu"></div><span class="clbl" id="plbl-muscu">Treino de musculação</span></div>
+    </div>
+    <div class="msec">
+      <div class="mlbl">Triathlon planejado</div>
+      <div class="crow" id="pc-swim-p" onclick="togglePlan('swim')"><div class="cbox" id="pb-swim"></div><span class="clbl">🏊 Natação</span></div>
+      <div class="crow" id="pc-bike-p" onclick="togglePlan('bike')"><div class="cbox" id="pb-bike"></div><span class="clbl">🚴 Ciclismo</span></div>
+      <div class="crow" id="pc-run-p" onclick="togglePlan('run')"><div class="cbox" id="pb-run"></div><span class="clbl">🏃 Corrida</span></div>
+    </div>
+    <div class="msec">
+      <div class="mlbl">Notas do plano</div>
+      <textarea class="mnote" id="plan-note" rows="2" placeholder="Objetivo da sessão, percurso, metas..."></textarea>
+    </div>
+    <div class="macts">
+      <button class="btn btng" onclick="closeMod()">Fechar</button>
+      <button class="btn btncy" onclick="savePlan()">Salvar plano</button>
+    </div>
+  </div>
+
+  <!-- LOG MODE -->
+  <div id="log-section" style="display:none">
+    <div class="msec">
+      <div class="mlbl">Musculação</div>
+      <div class="crow" id="lc-muscu" onclick="toggleLog('muscu')"><div class="cbox" id="lb-muscu"></div><span class="clbl" id="llbl-muscu">Treino de musculação</span></div>
+    </div>
+    <div class="msec">
+      <div class="mlbl">Triathlon — concluídos</div>
+      <div class="crow" id="lc-swim" onclick="toggleLog('swim')"><div class="cbox" id="lb-swim"></div><span class="clbl">🏊 Natação</span></div>
+      <div class="crow" id="lc-bike" onclick="toggleLog('bike')"><div class="cbox" id="lb-bike"></div><span class="clbl">🚴 Ciclismo</span></div>
+      <div class="crow" id="lc-run" onclick="toggleLog('run')"><div class="cbox" id="lb-run"></div><span class="clbl">🏃 Corrida</span></div>
+    </div>
+
+    <!-- SWIM METRICS -->
+    <div id="sw-metrics" style="display:none">
+      <div class="metric-group">
+        <div class="mg-title">🏊 Métricas da natação</div>
+        <div class="mg-grid">
+          <div class="mg-field"><div class="mg-lbl">Distância</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="number" id="sw-dist" placeholder="1500" inputmode="decimal"><span class="mg-unit">m</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">Tempo total</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="text" id="sw-time" placeholder="28:00"><span class="mg-unit">mm:ss</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">Pace (/100m)</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="text" id="sw-pace" placeholder="1:52"><span class="mg-unit">mm:ss</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">Braçadas/min</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="number" id="sw-spm" placeholder="28" inputmode="decimal"><span class="mg-unit">spm</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">Piscina</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="number" id="sw-pool" placeholder="25" inputmode="decimal"><span class="mg-unit">m</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">FC média</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="number" id="sw-hr" placeholder="145" inputmode="decimal"><span class="mg-unit">bpm</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- BIKE METRICS -->
+    <div id="bk-metrics" style="display:none">
+      <div class="metric-group">
+        <div class="mg-title">🚴 Métricas do ciclismo</div>
+        <div class="mg-grid">
+          <div class="mg-field"><div class="mg-lbl">Distância</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="number" id="bk-dist" placeholder="40" inputmode="decimal"><span class="mg-unit">km</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">Tempo total</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="text" id="bk-time" placeholder="1:20"><span class="mg-unit">hh:mm</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">Vel. média</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="number" id="bk-spd" placeholder="30" inputmode="decimal"><span class="mg-unit">km/h</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">Vel. máxima</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="number" id="bk-max" placeholder="45" inputmode="decimal"><span class="mg-unit">km/h</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">Elevação</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="number" id="bk-ele" placeholder="250" inputmode="decimal"><span class="mg-unit">m</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">FC média</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="number" id="bk-hr" placeholder="142" inputmode="decimal"><span class="mg-unit">bpm</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">Potência</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="number" id="bk-pow" placeholder="185" inputmode="decimal"><span class="mg-unit">W</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">Cadência</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="number" id="bk-cad" placeholder="88" inputmode="decimal"><span class="mg-unit">rpm</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RUN METRICS -->
+    <div id="rn-metrics" style="display:none">
+      <div class="metric-group">
+        <div class="mg-title">🏃 Métricas da corrida</div>
+        <div class="mg-grid">
+          <div class="mg-field"><div class="mg-lbl">Distância</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="number" id="rn-dist" placeholder="10" inputmode="decimal"><span class="mg-unit">km</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">Tempo total</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="text" id="rn-time" placeholder="55:00"><span class="mg-unit">mm:ss</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">Pace médio</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="text" id="rn-pace" placeholder="5:30"><span class="mg-unit">min/km</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">Pace melhor km</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="text" id="rn-best" placeholder="4:45"><span class="mg-unit">min/km</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">FC média</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="number" id="rn-hr" placeholder="148" inputmode="decimal"><span class="mg-unit">bpm</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">FC máxima</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="number" id="rn-hrmax" placeholder="170" inputmode="decimal"><span class="mg-unit">bpm</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">Cadência</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="number" id="rn-cad" placeholder="172" inputmode="decimal"><span class="mg-unit">ppm</span></div></div>
+          <div class="mg-field"><div class="mg-lbl">Elevação</div><div style="display:flex;align-items:center;gap:4px"><input class="mg-inp" type="number" id="rn-ele" placeholder="80" inputmode="decimal"><span class="mg-unit">m</span></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="msec">
+      <div class="mlbl">Dieta</div>
+      <div class="crow" id="lc-diet" onclick="toggleLog('diet')"><div class="cbox" id="lb-diet"></div><span class="clbl">Dieta no ponto hoje</span></div>
+    </div>
+    <div class="msec">
+      <div class="mlbl">Notas</div>
+      <textarea class="mnote" id="log-note" rows="2" placeholder="Como foi? Carga, sensações..."></textarea>
+    </div>
+    <div class="macts">
+      <button class="btn btng" onclick="closeMod()">Fechar</button>
+      <button class="btn btnp" onclick="saveLog()">Salvar</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<div class="toast" id="toast"></div>
+<div class="ibanner hidden" id="ibanner">
+  <div style="font-size:26px;flex-shrink:0">📲</div>
+  <div class="ibtx"><strong>Instalar no iPhone</strong>Toque em <strong>Compartilhar ⬆️</strong> → <strong>"Adicionar à Tela de Início"</strong></div>
+  <button class="ibclose" onclick="dismissInstall()">×</button>
+</div>
+
+<script>
+// ═══════════════════ STATE ═══════════════════
+const SK='tp2_v1';
+let S={days:{},metrics:{},meals:{},foodlog:{}};
+function loadS(){try{const d=localStorage.getItem(SK);if(d)S=JSON.parse(d);}catch(e){}
+  ['days','metrics','meals','foodlog'].forEach(k=>{if(!S[k])S[k]={};});}
+function saveS(){localStorage.setItem(SK,JSON.stringify(S));}
+
+// ═══════════════════ UTILS ═══════════════════
+function dk(d){return d.toISOString().slice(0,10);}
+function tod(){return dk(new Date());}
+function isRest(d){return d.getDay()===0;}
+function getDayType(d){
+  const w=d.getDay();
+  if(w===0)return'rest';if(w===1)return'A+swim';if(w===2)return'run';
+  if(w===3)return'B+bike';if(w===4)return'swim';if(w===5)return'C+run';if(w===6)return'bike';
+}
+function hasDone(e){return e&&(e.muscu||e.swim||e.bike||e.run);}
+function hasPlanned(e){return e&&(e.p_muscu||e.p_swim||e.p_bike||e.p_run);}
+function toast(msg){
+  const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2500);}
+function greet(){const h=new Date().getHours();return h<12?'Bom dia.':h<18?'Boa tarde.':'Boa noite.';}
+
+// ═══════════════════ NAVIGATION ═══════════════════
+let curPage='dash';
+function goPage(id,el){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.getElementById('pg-'+id).classList.add('active');
+  el.classList.add('active');curPage=id;
+  if(id==='cal')renderCal();if(id==='prog'){renderCharts();updateTriSummary();}
+  if(id==='food')renderMeals();
+}
+
+// ═══════════════════ DASHBOARD ═══════════════════
+function renderDash(){
+  const now=new Date(),tk=tod();
+  document.getElementById('hero-h').innerHTML=greet()+'<br><em>Vamos construir.</em>';
+  // Streak
+  let streak=0,d=new Date(now);
+  while(true){const k=dk(d),e=S.days[k]||{};
+    if(isRest(d)||hasDone(e)){streak++;d.setDate(d.getDate()-1);}else break;}
+  document.getElementById('kpi-streak').textContent=streak;
+  document.getElementById('h-streak').textContent=streak;
+  // KPIs
+  const allK=Object.keys(S.days);
+  document.getElementById('kpi-total').textContent=allK.filter(k=>hasDone(S.days[k])).length;
+  document.getElementById('kpi-muscu').textContent=allK.filter(k=>S.days[k]?.muscu).length;
+  // Km total
+  let kmtot=0;
+  allK.forEach(k=>{const e=S.days[k]||{};
+    if(e.run_dist)kmtot+=parseFloat(e.run_dist)||0;
+    if(e.bike_dist)kmtot+=parseFloat(e.bike_dist)||0;});
+  document.getElementById('kpi-km').textContent=kmtot.toFixed(1);
+  // Month %
+  const ms=new Date(now.getFullYear(),now.getMonth(),1),mdays=[];
+  for(let dd=new Date(ms);dd<=now;dd.setDate(dd.getDate()+1))mdays.push(dk(new Date(dd)));
+  const mdone=mdays.filter(k=>hasDone(S.days[k])).length;
+  document.getElementById('h-pct').textContent=mdays.length?Math.round(mdone/mdays.length*100)+'%':'0%';
+  // Ring
+  const yr=new Date(now.getFullYear(),0,1),doy=Math.floor((now-yr)/86400000)+1,pct=Math.round(doy/365*100);
+  document.getElementById('ring-c').style.strokeDashoffset=169.6-(pct/100)*169.6;
+  document.getElementById('ring-t').textContent=pct+'%';
+  // Week
+  const wEl=document.getElementById('week-row');wEl.innerHTML='';
+  const wn=['D','S','T','Q','Q','S','S'];
+  for(let i=0;i<7;i++){
+    const dd=new Date(now);dd.setDate(now.getDate()-now.getDay()+i);
+    const k=dk(dd),e=S.days[k]||{},isT=k===tk,fut=dd>now,rest=dd.getDay()===0;
+    let cls='wd';if(isT)cls+=' today';if(rest)cls+=' rest';
+    else if(hasDone(e))cls+=' done';
+    else if(hasPlanned(e))cls+=' planned';
+    else if(Object.values(e).some(Boolean))cls+=' partial';
+    wEl.innerHTML+=`<div class="${cls}" onclick="${!rest?`openMod('${k}')`:''}">`+
+      `<div class="wdn">${wn[i]}</div><div class="wdnum">${dd.getDate()}</div><div class="wddot"></div></div>`;
+  }
+  // Quick CI
+  const qEl=document.getElementById('quick-ci'),e=S.days[tk]||{},dt=getDayType(now);
+  if(now.getDay()===0){qEl.innerHTML='<p style="font-size:13px;color:var(--tx3);text-align:center;padding:8px 0">Domingo — descanso ativo 💤</p>';return;}
+  const items=[];
+  if(dt.includes('A'))items.push({k:'muscu',l:'💪 Treino A — Push'});
+  if(dt.includes('B'))items.push({k:'muscu',l:'💪 Treino B — Pull'});
+  if(dt.includes('C'))items.push({k:'muscu',l:'💪 Treino C — Legs'});
+  if(dt.includes('swim'))items.push({k:'swim',l:'🏊 Natação'});
+  if(dt.includes('bike'))items.push({k:'bike',l:'🚴 Ciclismo'});
+  if(dt.includes('run'))items.push({k:'run',l:'🏃 Corrida'});
+  qEl.innerHTML=items.map(item=>`<div class="qi ${e[item.k]?'checked':''}" onclick="quickToggle('${tk}','${item.k}',this)">
+    <div class="qicb">${e[item.k]?'✓':''}</div><span class="qilbl">${item.l}</span></div>`).join('');
+  // Streak dots
+  const dotsEl=document.getElementById('sdots');dotsEl.innerHTML='';
+  for(let i=29;i>=0;i--){const dd=new Date(now);dd.setDate(now.getDate()-i);const k=dk(dd),en=S.days[k]||{},r=dd.getDay()===0;
+    let cls='sdot';if(!r){if(hasDone(en))cls+=' done';else if(dd<now)cls+=' miss';}
+    dotsEl.innerHTML+=`<div class="${cls}"></div>`;}
+}
+
+function quickToggle(k,field,el){
+  if(!S.days[k])S.days[k]={};S.days[k][field]=!S.days[k][field];saveS();
+  el.classList.toggle('checked');el.querySelector('.qicb').textContent=S.days[k][field]?'✓':'';
+  renderDash();toast(S.days[k][field]?'✅ Marcado!':'Desmarcado');}
+
+// ═══════════════════ CALENDAR ═══════════════════
+let calY,calM;
+function initCal(){const n=new Date();calY=n.getFullYear();calM=n.getMonth();}
+function changeMonth(d){calM+=d;if(calM>11){calM=0;calY++;}if(calM<0){calM=11;calY--;}renderCal();}
+function renderCal(){
+  const months=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+  document.getElementById('cal-m').textContent=months[calM]+' '+calY;
+  document.getElementById('cal-head').innerHTML=['D','S','T','Q','Q','S','S'].map(d=>`<div class="calhc">${d}</div>`).join('');
+  const grid=document.getElementById('cal-grid');grid.innerHTML='';
+  const first=new Date(calY,calM,1).getDay(),dim=new Date(calY,calM+1,0).getDate(),now=new Date(),tk=tod();
+  for(let i=0;i<first;i++)grid.innerHTML+=`<div class="cc empty"></div>`;
+  for(let day=1;day<=dim;day++){
+    const d=new Date(calY,calM,day),k=dk(d),e=S.days[k]||{},isT=k===tk,rest=d.getDay()===0;
+    let cls='cc';if(isT)cls+=' today';if(rest)cls+=' rest-d';
+    else if(hasDone(e))cls+=' done';
+    else if(hasPlanned(e)&&!hasDone(e))cls+=' planned';
+    else if(Object.values(e).some(Boolean))cls+=' partial';
+    let icons='';
+    if(e.muscu)icons+='💪';else if(e.p_muscu)icons+='📋';
+    if(e.swim)icons+='🏊';else if(e.p_swim)icons+='📋';
+    if(e.bike)icons+='🚴';else if(e.p_bike)icons+='📋';
+    if(e.run)icons+='🏃';else if(e.p_run)icons+='📋';
+    grid.innerHTML+=`<div class="${cls}" onclick="openMod('${k}')"><div class="cnum">${day}</div><div class="cicons">${icons}</div></div>`;
+  }
+}
+
+// ═══════════════════ MODAL ═══════════════════
+let mKey=null,mMode='plan',logState={};
+function openMod(k){
+  mKey=k;const d=new Date(k+'T12:00:00');
+  const days=['Domingo','Segunda','Terça','Quarta','Quinta','Sexta','Sábado'];
+  const months=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+  document.getElementById('m-title').textContent=days[d.getDay()]+', '+d.getDate()+' '+months[d.getMonth()];
+  document.getElementById('m-date').textContent=k;
+  const e=S.days[k]||{};
+  // Determine smart default mode
+  const isPast=new Date(k+'T23:59:59')<new Date();
+  setMode(isPast?'log':'plan');
+  // Plan state
+  const dt=getDayType(d);
+  let ml='Treino de musculação';
+  if(dt.includes('A'))ml='Treino A — Push';else if(dt.includes('B'))ml='Treino B — Pull';else if(dt.includes('C'))ml='Treino C — Legs';
+  document.getElementById('plbl-muscu').textContent=ml;
+  document.getElementById('llbl-muscu').textContent=ml;
+  ['muscu','swim','bike','run'].forEach(f=>{
+    const pb=document.getElementById('pb-'+f),pc=document.getElementById('pc-'+f+'(pc-'+f+'-p')?document.getElementById('pc-'+f+'-p'):document.getElementById('pc-'+f);
+    if(pb){pb.textContent=e['p_'+f]?'✓':'';const pr=document.getElementById('pc-'+f);if(pr)pr.classList.toggle('checked',!!e['p_'+f]);}
+  });
+  // Fix plan rows
+  ['muscu','swim','bike','run'].forEach(f=>{
+    const pb=document.getElementById('pb-'+f);if(pb)pb.textContent=e['p_'+f]?'✓':'';
+    const pr=document.getElementById('pc-'+f);if(pr){pr.classList.toggle('checked',!!e['p_'+f]);pr.classList.toggle('planned-row',!!e['p_'+f]);}
+  });
+  document.getElementById('plan-note').value=e.plan_note||'';
+  // Log state
+  logState={muscu:!!e.muscu,swim:!!e.swim,bike:!!e.bike,run:!!e.run,diet:!!e.diet};
+  ['muscu','swim','bike','run','diet'].forEach(f=>{
+    const row=document.getElementById('lc-'+f),box=document.getElementById('lb-'+f);
+    if(row)row.classList.toggle('checked',logState[f]);if(box)box.textContent=logState[f]?'✓':'';
+  });
+  // Tri metrics
+  ['sw-dist','sw-time','sw-pace','sw-spm','sw-pool','sw-hr'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=e[id.replace('-','_')]||'';});
+  ['bk-dist','bk-time','bk-spd','bk-max','bk-ele','bk-hr','bk-pow','bk-cad'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=e[id.replace('-','_')]||'';});
+  ['rn-dist','rn-time','rn-pace','rn-best','rn-hr','rn-hrmax','rn-cad','rn-ele'].forEach(id=>{const el=document.getElementById(id);if(el)el.value=e[id.replace('-','_')]||'';});
+  updateMetricPanels();
+  document.getElementById('log-note').value=e.note||'';
+  document.getElementById('mover').classList.add('open');document.body.style.overflow='hidden';
+}
+function closeMod(ev){
+  if(!ev||ev.target===document.getElementById('mover')){
+    document.getElementById('mover').classList.remove('open');document.body.style.overflow='';mKey=null;}}
+function setMode(m){
+  mMode=m;
+  document.getElementById('plan-section').style.display=m==='plan'?'block':'none';
+  document.getElementById('log-section').style.display=m==='log'?'block':'none';
+  document.getElementById('mm-plan').classList.toggle('active',m==='plan');
+  document.getElementById('mm-log').classList.toggle('active',m==='log');
+}
+function togglePlan(f){
+  if(!mKey)return;if(!S.days[mKey])S.days[mKey]={};
+  S.days[mKey]['p_'+f]=!S.days[mKey]['p_'+f];saveS();
+  const row=document.getElementById('pc-'+f),box=document.getElementById('pb-'+f);
+  if(row){row.classList.toggle('checked',S.days[mKey]['p_'+f]);row.classList.toggle('planned-row',S.days[mKey]['p_'+f]);}
+  if(box)box.textContent=S.days[mKey]['p_'+f]?'✓':'';}
+function toggleLog(f){
+  logState[f]=!logState[f];
+  const row=document.getElementById('lc-'+f),box=document.getElementById('lb-'+f);
+  if(row)row.classList.toggle('checked',logState[f]);if(box)box.textContent=logState[f]?'✓':'';
+  updateMetricPanels();}
+function updateMetricPanels(){
+  document.getElementById('sw-metrics').style.display=logState.swim?'block':'none';
+  document.getElementById('bk-metrics').style.display=logState.bike?'block':'none';
+  document.getElementById('rn-metrics').style.display=logState.run?'block':'none';}
+function savePlan(){
+  if(!mKey)return;if(!S.days[mKey])S.days[mKey]={};
+  S.days[mKey].plan_note=document.getElementById('plan-note').value;
+  saveS();closeMod();renderDash();if(curPage==='cal')renderCal();toast('📋 Treino planejado!');}
+function saveLog(){
+  if(!mKey)return;if(!S.days[mKey])S.days[mKey]={};
+  Object.assign(S.days[mKey],logState);
+  // Tri metrics
+  const mids=['sw-dist','sw-time','sw-pace','sw-spm','sw-pool','sw-hr','bk-dist','bk-time','bk-spd','bk-max','bk-ele','bk-hr','bk-pow','bk-cad','rn-dist','rn-time','rn-pace','rn-best','rn-hr','rn-hrmax','rn-cad','rn-ele'];
+  mids.forEach(id=>{const el=document.getElementById(id);if(el&&el.value)S.days[mKey][id.replace('-','_')]=el.value;});
+  S.days[mKey].note=document.getElementById('log-note').value;
+  saveS();closeMod();renderDash();if(curPage==='cal')renderCal();toast('✅ Treino salvo!');}
+
+// ═══════════════════ TREINOS ═══════════════════
+const phaseDescs=['Introduzir treino de força. Aprender movimentos, fortalecer tendões. Volume moderado crescente. Déficit leve 200–300 kcal. Meta: ganhar 2–3 kg de músculo nos primeiros 3 meses.',
+'Volume máximo de musculação. Ênfase total em ombros e bíceps. Déficit moderado 300–400 kcal. Triathlon como aeróbico auxiliar. Fase de maior crescimento muscular.',
+'Manutenção da massa construída + refinar a queima de gordura. Técnica avançada. Ajuste calórico em semanas de prova.',
+'Consolidação. Manutenção calórica com composição corporal ~87kg e 12–13% gordura. Performance máxima no triathlon.'];
+function setPhase(i,el){document.querySelectorAll('.pchip').forEach(c=>c.classList.remove('active'));el.classList.add('active');document.getElementById('phase-desc').innerHTML=`<p style="font-size:13px;color:var(--tx2);line-height:1.6">${phaseDescs[i]}</p>`;}
+function showTreino(id,el){document.querySelectorAll('.tpanel').forEach(p=>p.classList.remove('active'));document.querySelectorAll('.tt').forEach(t=>t.classList.remove('active'));document.getElementById('tp-'+id).classList.add('active');el.classList.add('active');}
+
+// ═══════════════════ ALIMENTAÇÃO ═══════════════════
+const MEALS=[
+  {id:'pretreino',time:'🌅 Pré-treino',kcal:'~200 kcal',items:[
+    {name:'Banana',qty:'1 unidade',p:1,c:27,g:0,k:105},
+    {name:'Café preto',qty:'1 xícara',p:0,c:0,g:0,k:2},
+    {name:'Tâmaras',qty:'3 unidades',p:1,c:18,g:0,k:72},
+  ]},
+  {id:'cafe',time:'☀️ Café da manhã',kcal:'~550 kcal',items:[
+    {name:'Ovos inteiros',qty:'2 unidades',p:12,c:1,g:10,k:140},
+    {name:'Claras',qty:'3 unidades',p:11,c:0,g:0,k:48},
+    {name:'Aveia',qty:'60g',p:8,c:40,g:4,k:228},
+    {name:'Mel',qty:'1 col. chá',p:0,c:8,g:0,k:30},
+    {name:'Leite vegetal',qty:'200ml',p:1,c:8,g:2,k:50},
+  ]},
+  {id:'postreino',time:'⚡ Pós-treino',kcal:'~350 kcal',items:[
+    {name:'Whey protein',qty:'30g',p:24,c:3,g:1,k:120},
+    {name:'Banana',qty:'1 grande',p:1,c:32,g:0,k:121},
+  ]},
+  {id:'almoco',time:'🍽 Almoço',kcal:'~700 kcal',items:[
+    {name:'Frango ou peixe',qty:'180g',p:42,c:0,g:5,k:220},
+    {name:'Arroz integral',qty:'150g cozido',p:4,c:32,g:1,k:170},
+    {name:'Feijão / lentilha',qty:'80g cozido',p:7,c:20,g:1,k:115},
+    {name:'Legumes refogados',qty:'à vontade',p:3,c:10,g:2,k:70},
+    {name:'Azeite EV',qty:'1 col. sopa',p:0,c:0,g:14,k:120},
+  ]},
+  {id:'lanche',time:'🥜 Lanche da tarde',kcal:'~350 kcal',items:[
+    {name:'Iogurte grego',qty:'200g',p:18,c:8,g:5,k:155},
+    {name:'Granola sem açúcar',qty:'30g',p:3,c:20,g:5,k:135},
+    {name:'Frutas vermelhas',qty:'80g',p:1,c:10,g:0,k:45},
+  ]},
+  {id:'jantar',time:'🌙 Jantar',kcal:'~550 kcal',items:[
+    {name:'Peixe ou carne magra',qty:'150g',p:35,c:0,g:8,k:220},
+    {name:'Batata doce',qty:'120g',p:2,c:28,g:0,k:120},
+    {name:'Salada verde',qty:'à vontade',p:2,c:5,g:2,k:50},
+    {name:'Azeite + limão',qty:'1 col.',p:0,c:1,g:14,k:125},
+  ]},
+  {id:'ceia',time:'🌛 Ceia',kcal:'~150 kcal',items:[
+    {name:'Caseína',qty:'25g',p:20,c:2,g:1,k:98},
+    {name:'Iogurte grego simples',qty:'100g',p:9,c:4,g:2,k:74},
+  ]},
+];
+
+function getMealKey(mealId,itemIdx){return `fi_${tod()}_${mealId}_${itemIdx}`;}
+function getFoodLogKey(){return `fl_${tod()}`;}
+
+function toggleFoodItem(mealId,idx){
+  const k=getMealKey(mealId,idx);
+  if(!S.meals[k])S.meals[k]=true;else delete S.meals[k];
+  saveS();renderMeals();updateDailyMacros();}
+
+function renderMeals(){
+  const cont=document.getElementById('meals-container');if(!cont)return;
+  cont.innerHTML='';
+  MEALS.forEach(meal=>{
+    const itemsHtml=meal.items.map((item,i)=>{
+      const k=getMealKey(meal.id,i),done=!!S.meals[k];
+      return `<div class="fitem ${done?'done':''}" onclick="toggleFoodItem('${meal.id}',${i})">
+        <div class="ficb">${done?'✓':''}</div>
+        <div style="flex:1"><div class="finame">${item.name} <span style="color:var(--tx3);font-size:10px">(${item.qty})</span></div>
+        <div class="fimacro">P:${item.p}g · C:${item.c}g · G:${item.g}g · ${item.k}kcal</div></div>
+      </div>`}).join('');
+    const flk=getFoodLogKey();
+    const customItems=(S.foodlog[flk]||[]).filter(f=>f.meal===meal.id);
+    const customHtml=customItems.length?`<div class="food-log-list">${customItems.map((f,i)=>
+      `<div class="food-log-item"><div><span class="fli-name">${f.name}</span> <span style="color:var(--tx3);font-size:10px">(${f.qty||'—'})</span></div>
+      <div class="fli-macros">P:${f.p}g C:${f.c}g G:${f.g}g ${f.k}kcal</div>
+      <span class="fli-del" onclick="removeCustomFood('${meal.id}',${i})">×</span></div>`).join('')}</div>`:'' ;
+    cont.innerHTML+=`<div class="rfcard">
+      <div class="rfhead"><span class="rftime">${meal.time}</span><span class="rfkcal">${meal.kcal}</span></div>
+      <div class="rfbody">${itemsHtml}${customHtml}
+        <button class="add-food-btn" onclick="toggleCustomPanel('${meal.id}')">＋ Adicionar item personalizado</button>
+        <div class="custom-food-panel" id="cfp-${meal.id}">
+          <div class="cf-grid">
+            <input class="cfinp" placeholder="Nome do item" id="cfn-${meal.id}">
+            <input class="cfinp" placeholder="Qtd/porção" id="cfq-${meal.id}">
+            <input class="cfinp" type="number" placeholder="Prot (g)" id="cfp2-${meal.id}" inputmode="decimal">
+            <input class="cfinp" type="number" placeholder="Carb (g)" id="cfc-${meal.id}" inputmode="decimal">
+            <input class="cfinp" type="number" placeholder="Gord (g)" id="cfg-${meal.id}" inputmode="decimal">
+            <input class="cfinp" type="number" placeholder="Kcal" id="cfk-${meal.id}" inputmode="decimal">
+          </div>
+          <button class="cfadd" onclick="addCustomFood('${meal.id}')">Adicionar</button>
+        </div>
+      </div>
+    </div>`; });
+  updateDailyMacros();}
+
+function toggleCustomPanel(mealId){
+  const el=document.getElementById('cfp-'+mealId);if(el)el.classList.toggle('open');}
+
+function addCustomFood(mealId){
+  const n=document.getElementById('cfn-'+mealId).value;if(!n)return;
+  const item={meal:mealId,name:n,qty:document.getElementById('cfq-'+mealId).value,
+    p:parseFloat(document.getElementById('cfp2-'+mealId).value)||0,
+    c:parseFloat(document.getElementById('cfc-'+mealId).value)||0,
+    g:parseFloat(document.getElementById('cfg-'+mealId).value)||0,
+    k:parseFloat(document.getElementById('cfk-'+mealId).value)||0};
+  const flk=getFoodLogKey();
+  if(!S.foodlog[flk])S.foodlog[flk]=[];S.foodlog[flk].push(item);saveS();renderMeals();toast('➕ Item adicionado!');}
+
+function removeCustomFood(mealId,idx){
+  const flk=getFoodLogKey();const items=(S.foodlog[flk]||[]).filter(f=>f.meal===mealId);
+  const allItems=S.foodlog[flk]||[];
+  const target=items[idx];const globalIdx=allItems.indexOf(target);
+  if(globalIdx>=0)allItems.splice(globalIdx,1);saveS();renderMeals();}
+
+function updateDailyMacros(){
+  let tp=0,tc=0,tg=0,tk=0;
+  MEALS.forEach(meal=>{
+    meal.items.forEach((item,i)=>{const k=getMealKey(meal.id,i);if(S.meals[k]){tp+=item.p;tc+=item.c;tg+=item.g;tk+=item.k;}});
+  });
+  const flk=getFoodLogKey();(S.foodlog[flk]||[]).forEach(f=>{tp+=f.p;tc+=f.c;tg+=f.g;tk+=f.k;});
+  const setBar=(id,val,max)=>{const el=document.getElementById(id);if(el)el.style.width=Math.min(100,Math.round(val/max*100))+'%';};
+  const setVal=(id,v,max,unit)=>{const el=document.getElementById(id);if(el)el.textContent=Math.round(v)+'/'+max+unit;};
+  setBar('dp-bar',tp,190);setVal('dp-val',tp,190,'g');
+  setBar('dc-bar',tc,280);setVal('dc-val',tc,280,'g');
+  setBar('dg-bar',tg,75);setVal('dg-val',tg,75,'g');
+  setBar('dk-bar',tk,2650);setVal('dk-val',tk,2650,'');}
+
+// ═══════════════════ PROGRESSO ═══════════════════
+function saveMetric(field){
+  const val=parseFloat(document.getElementById('m-'+field).value);if(isNaN(val))return;
+  const k=tod();if(!S.metrics[k])S.metrics[k]={};S.metrics[k][field]=val;saveS();
+  updateDelta(field,val);renderCharts();toast('📊 Medida salva!');}
+function updateDelta(field,val){
+  const keys=Object.keys(S.metrics).sort();
+  const prev=keys.filter(k=>S.metrics[k][field]!==undefined).slice(-2,-1)[0];
+  const el=document.getElementById('d-'+field);if(!el)return;
+  if(!prev){el.style.display='none';return;}
+  const diff=(val-S.metrics[prev][field]).toFixed(1);el.style.display='inline-block';
+  const goDown=['peso','abd','gord'].includes(field);const good=goDown?diff<0:diff>0;
+  el.className='delta '+(good?'dgood':'dbad');el.textContent=(diff>0?'+':'')+diff;}
+function drawChart(svgId,keys,field,color){
+  const svg=document.getElementById(svgId);if(!svg)return;
+  const data=keys.filter(k=>S.metrics[k][field]!==undefined).map(k=>({k,v:S.metrics[k][field]}));
+  if(data.length<2){svg.innerHTML=`<text x="150" y="40" text-anchor="middle" fill="#55556a" font-family="DM Mono" font-size="10">Registre 2+ medições</text>`;return;}
+  const W=300,H=80,px=20,py=12,vals=data.map(d=>d.v),mn=Math.min(...vals)-1,mx=Math.max(...vals)+1;
+  const xs=(W-px*2)/(data.length-1);
+  const pts=data.map((d,i)=>({x:px+i*xs,y:H-py-((d.v-mn)/(mx-mn))*(H-py*2),v:d.v}));
+  const path=pts.map((p,i)=>(i===0?`M${p.x},${p.y}`:`L${p.x},${p.y}`)).join(' ');
+  const area=`M${pts[0].x},${H-py} `+pts.map(p=>`L${p.x},${p.y}`).join(' ')+` L${pts[pts.length-1].x},${H-py}Z`;
+  svg.innerHTML=`<defs><linearGradient id="g${field}" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity="0.3"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#g${field})"/><path d="${path}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3" fill="${color}"/><text x="${p.x}" y="${p.y-6}" text-anchor="middle" fill="#8888aa" font-family="DM Mono" font-size="8">${p.v}</text>`).join('')}`;}
+function renderCharts(){
+  const keys=Object.keys(S.metrics).sort();
+  drawChart('c-peso',keys,'peso','#7c6af7');drawChart('c-abd',keys,'abd','#f06090');drawChart('c-bic',keys,'bic','#39d8c8');
+  // Run km monthly chart
+  const runKeys=Object.keys(S.days).sort();
+  const monthlyRun={};
+  runKeys.forEach(k=>{const e=S.days[k];if(e&&e.rn_dist){const m=k.slice(0,7);monthlyRun[m]=(monthlyRun[m]||0)+parseFloat(e.rn_dist);}});
+  const rsvg=document.getElementById('c-run');if(!rsvg)return;
+  const rm=Object.keys(monthlyRun).sort();
+  if(rm.length<2){rsvg.innerHTML=`<text x="150" y="40" text-anchor="middle" fill="#55556a" font-family="DM Mono" font-size="10">Registre corridas para ver</text>`;return;}
+  const rdata=rm.map(m=>({k:m,v:parseFloat(monthlyRun[m].toFixed(1))}));
+  drawChartData('c-run',rdata,'#a8ff78');}
+function drawChartData(svgId,data,color){
+  const svg=document.getElementById(svgId);if(!svg||data.length<2)return;
+  const W=300,H=80,px=20,py=12,vals=data.map(d=>d.v),mn=0,mx=Math.max(...vals)*1.1;
+  const xs=(W-px*2)/(data.length-1);
+  const pts=data.map((d,i)=>({x:px+i*xs,y:H-py-((d.v-mn)/(mx-mn))*(H-py*2),v:d.v}));
+  const path=pts.map((p,i)=>(i===0?`M${p.x},${p.y}`:`L${p.x},${p.y}`)).join(' ');
+  const area=`M${pts[0].x},${H-py} `+pts.map(p=>`L${p.x},${p.y}`).join(' ')+` L${pts[pts.length-1].x},${H-py}Z`;
+  svg.innerHTML=`<defs><linearGradient id="grun2" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="${color}" stop-opacity="0.25"/><stop offset="100%" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    <path d="${area}" fill="url(#grun2)"/><path d="${path}" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${pts.map(p=>`<circle cx="${p.x}" cy="${p.y}" r="3" fill="${color}"/><text x="${p.x}" y="${p.y-6}" text-anchor="middle" fill="#8888aa" font-family="DM Mono" font-size="8">${p.v}</text>`).join('')}`;}
+function updateTriSummary(){
+  let kmRun=0,kmBike=0,mSwim=0;
+  Object.values(S.days).forEach(e=>{
+    if(e.rn_dist)kmRun+=parseFloat(e.rn_dist)||0;
+    if(e.bk_dist)kmBike+=parseFloat(e.bk_dist)||0;
+    if(e.sw_dist)mSwim+=parseFloat(e.sw_dist)||0;});
+  const ts=document.getElementById('ts-run');if(ts)ts.textContent=kmRun.toFixed(1)+' km';
+  const tb=document.getElementById('ts-bike');if(tb)tb.textContent=kmBike.toFixed(1)+' km';
+  const tsw=document.getElementById('ts-swim');if(tsw)tsw.textContent=(mSwim/1000).toFixed(2)+' km';}
+
+// ═══════════════════ INSTALL BANNER ═══════════════════
+function isIOS(){return /iphone|ipad|ipod/i.test(navigator.userAgent)&&!window.navigator.standalone;}
+function dismissInstall(){document.getElementById('ibanner').classList.add('hidden');localStorage.setItem('tp_inst','1');}
+if(isIOS()&&!localStorage.getItem('tp_inst'))setTimeout(()=>document.getElementById('ibanner').classList.remove('hidden'),2500);
+
+// ═══════════════════ SERVICE WORKER ═══════════════════
+if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js').catch(()=>{});
+
+// ═══════════════════ INIT ═══════════════════
+loadS();initCal();renderDash();renderMeals();
+(function(){
+  const keys=Object.keys(S.metrics).sort();if(!keys.length)return;
+  const last=S.metrics[keys[keys.length-1]];
+  ['peso','abd','bic','om','gord','ant'].forEach(f=>{if(last[f]!==undefined){const el=document.getElementById('m-'+f);if(el)el.value=last[f];updateDelta(f,last[f]);}});
+})();
+</script>
+</body>
+</html>
